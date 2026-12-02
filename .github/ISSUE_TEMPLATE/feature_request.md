@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Suggest an improvement or addition to this study environment
-title: "[Feature] "
+title: ""
 labels: enhancement, son
 assignees: ''
 ---

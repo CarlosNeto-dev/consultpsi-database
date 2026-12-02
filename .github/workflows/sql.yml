@@ -1,0 +1,66 @@
+name: SQL scripts
+
+# Loads every project script into a fresh PostgreSQL on each pull request
+# and on every push to main. A red check means some script no longer runs
+# from an empty database.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: db_consultpsi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d db_consultpsi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PROD_DB: db_consultpsi
+      HML_DB: db_consultpsi_hml
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load from an empty database
+        run: bash academic/bd2-final-project/scripts/reset-and-load.sh
+
+      - name: Load again (every script must be idempotent)
+        run: bash academic/bd2-final-project/scripts/load.sh
+
+      - name: Check the data
+        run: |
+          set -euo pipefail
+          sessoes=$(psql -X -tA -d "$PROD_DB" -c "SELECT count(*) FROM sessoes")
+          echo "production sessions: $sessoes"
+          test "$sessoes" -gt 12
+
+          espelho=$(psql -X -tA -d "$HML_DB" -c "SELECT count(*) FROM prod.sessoes")
+          echo "sessions seen through postgres_fdw: $espelho"
+          test "$espelho" -eq "$sessoes"
+
+          # Only once the star schema exists (dw.fato_sessao).
+          if [ "$(psql -X -tA -d "$HML_DB" -c "SELECT to_regclass('dw.fato_sessao') IS NOT NULL")" = "t" ]; then
+            fato=$(psql -X -tA -d "$HML_DB" -c "SELECT count(*) FROM dw.fato_sessao")
+            echo "fact rows: $fato"
+            test "$fato" -eq "$sessoes"
+          fi

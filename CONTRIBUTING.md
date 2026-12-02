@@ -334,6 +334,8 @@ docker compose -f docker/docker-compose.yml ps
 
 4.5. Docs-only change? Skip Step 4 and tick **Not applicable** in the PR.
 
+4.6. No Docker on this computer? Follow **Run without Docker** in the [README](README.md) (PostgreSQL 16 installed locally, Git Bash, `FDW_HOST=localhost`) and run the same `reset-and-load.sh` and `load.sh`. The pull request checks **load** (Docker mode) and **load-tcp** (local mode) test both ways.
+
 ---
 
 ## Step 5 — Push and open the pull request

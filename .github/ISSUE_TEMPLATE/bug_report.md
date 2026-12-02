@@ -2,9 +2,11 @@
 name: Bug report
 about: Report something that isn't working as expected
 title: "[Bug] "
-labels: bug
+labels: bug, son
 assignees: ''
 ---
+
+<!-- Sub-issue: after creating it, set its parent epic (sidebar: Relationships > Parent issue). -->
 
 ## Description
 

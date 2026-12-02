@@ -9,19 +9,25 @@ Study environment for PostgreSQL and DBeaver, based on the *PostgreSQL & DBeaver
 ├── .devcontainer/        # VS Code Dev Container config (root-level, applies to the whole repo)
 │   ├── devcontainer.json
 │   └── Dockerfile        # workspace image (psql client + SQLTools)
-├── .github/               # issue/PR templates
+├── .github/               # issue/PR templates and CI
 │   ├── ISSUE_TEMPLATE/
-│   │   ├── bug_report.md
-│   │   ├── feature_request.md
-│   │   └── config.yml
+│   ├── workflows/sql.yml  # loads every SQL script on each pull request
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── .dockerignore          # files excluded from Docker build contexts
+├── .gitattributes         # line endings (LF) for scripts
 ├── .gitignore             # files excluded from version control (repo-wide)
+├── CONTRIBUTING.md        # branches, commits, pull requests
 ├── docker/               # Docker Compose setup for PostgreSQL
 │   ├── docker-compose.yml
+│   ├── initdb/           # first-start hook that loads the final project
 │   ├── .env              # database credentials (not versioned)
 │   └── .env.example      # credentials template
 └── academic/              # course/study material
+    ├── bd2-final-project/ # final project: production + staging databases
+    │   ├── prod/          # production scripts (schema, indexes, seed)
+    │   ├── hml/           # staging scripts (fdw, star schema, ETL)
+    │   ├── queries/       # course queries
+    │   └── scripts/       # load.sh, reset-and-load.sh
     └── reference/         # reading material (installation guide PDF)
 ```
 
@@ -31,9 +37,18 @@ Study environment for PostgreSQL and DBeaver, based on the *PostgreSQL & DBeaver
 
 ```bash
 cd docker
-cp .env.example .env   # if it doesn't exist yet
+cp .env.example .env   # if it doesn't exist yet; then set POSTGRES_PASSWORD
 docker compose up -d
 ```
+
+On the **first start** (empty data volume) the container loads the final project automatically (`docker/initdb/10-load-project.sh`):
+
+- `db_consultpsi`: production database (psychology clinic);
+- `db_consultpsi_hml`: staging database with the dimensional model, fed from production through `postgres_fdw`.
+
+The database only listens on `127.0.0.1` (this machine).
+
+> Already had this volume from before? The init scripts only run on an empty volume. Run `docker compose down -v` once (this **deletes** the local data) and `docker compose up -d` again.
 
 Connect with DBeaver:
 
@@ -64,6 +79,17 @@ Or use the **SQLTools** extension (installed automatically) for a GUI query edit
 - Username: `postgres`
 - Password: value of `POSTGRES_PASSWORD` in `docker/.env`
 
+### 3. Reload the project databases
+
+Inside the dev container (the `PG*` variables are already set):
+
+```bash
+bash academic/bd2-final-project/scripts/reset-and-load.sh   # drop, recreate and load both databases
+bash academic/bd2-final-project/scripts/load.sh             # run every script again (idempotent)
+```
+
+See [`academic/bd2-final-project/`](academic/bd2-final-project/) for the final project itself and [`CONTRIBUTING.md`](CONTRIBUTING.md) for how we work.
+
 ## Useful commands
 
 Run from the `docker/` directory:
@@ -77,6 +103,6 @@ docker compose down -v       # stop and delete data (volume)
 
 ## Troubleshooting
 
-- **Port 5432 already in use**: change `"5432:5432"` to `"5433:5432"` in `docker/docker-compose.yml` and connect on port 5433.
+- **Port 5432 already in use**: change `"127.0.0.1:5432:5432"` to `"127.0.0.1:5433:5432"` in `docker/docker-compose.yml` and connect on port 5433.
 - **postgres container won't start**: `docker compose logs postgres`.
 - **DBeaver JDBC driver**: on first connection, accept the automatic PostgreSQL driver download.

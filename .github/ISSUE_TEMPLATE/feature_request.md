@@ -2,9 +2,11 @@
 name: Feature request
 about: Suggest an improvement or addition to this study environment
 title: "[Feature] "
-labels: enhancement
+labels: enhancement, son
 assignees: ''
 ---
+
+<!-- Sub-issue: after creating it, set its parent epic (sidebar: Relationships > Parent issue). -->
 
 ## Problem
 

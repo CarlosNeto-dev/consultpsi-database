@@ -13,8 +13,17 @@ permissions:
 
 jobs:
   load:
+    # Two runs of the same job:
+    #   load      -> staging reaches production through the Unix socket (Docker mode)
+    #   load-tcp  -> through TCP with a password (PostgreSQL installed without Docker)
+    name: ${{ matrix.fdw_host == '' && 'load' || 'load-tcp' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        fdw_host: ['', 'localhost']
 
     services:
       postgres:
@@ -35,6 +44,7 @@ jobs:
       PGHOST: localhost
       PGUSER: postgres
       PGPASSWORD: postgres
+      FDW_HOST: ${{ matrix.fdw_host }}
       PROD_DB: db_consultpsi
       HML_DB: db_consultpsi_hml
 

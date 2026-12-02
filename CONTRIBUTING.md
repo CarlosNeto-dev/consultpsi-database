@@ -27,6 +27,23 @@ How Carlos Neto and Eduarda Sorrentino work on this repository.
    - PR already reviewed: `git merge origin/main`, then `git push`.
 7. **Merge with "Create a merge commit"**, so every commit and its author stay visible in `main`. Then delete the branch.
 
+## Epics and sub-issues
+
+Work is organised in two levels, using GitHub's native sub-issues:
+
+| Level | Label | What it is |
+|---|---|---|
+| **Epic** (parent) | `father` | A big part of the project. Never implemented directly: it groups sub-issues and shows their progress. Created with the **Epic** template. |
+| **Sub-issue** (child) | `son` | A concrete task with one branch and one pull request. Created with the **Feature request** or **Bug report** template. |
+
+Rules:
+
+- Every issue has exactly one of the two labels. The templates apply them.
+- Every sub-issue has exactly one parent epic: set it in the issue sidebar (**Relationships → Parent issue**) or with `gh issue create --parent <epic-number>`.
+- If an issue moves to another epic, keep the `son` label; if it becomes an epic itself, swap `son` for `father`.
+- Epics have no estimate (their hours are the sum of the children) and are closed by hand after the release.
+- The project board has one view per level: **Father's view** (`label:father`) and **Son's View** (`label:son`).
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), in English:

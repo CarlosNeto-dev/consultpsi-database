@@ -1,0 +1,10 @@
+# Normalize text files to LF in the repository and in the working tree.
+# Shell scripts with CRLF fail inside Linux containers ($'\r': command not found).
+* text=auto eol=lf
+
+*.sh  text eol=lf
+*.sql text eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary

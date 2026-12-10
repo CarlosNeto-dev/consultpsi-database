@@ -123,7 +123,7 @@ cd docker
 docker compose up -d
 ```
 
-   You should see: lines ending with `Container postgres-db  Healthy` and `Container postgres-workspace  Started`. The first time can take a few minutes (it builds the workspace image and loads the project).
+   You should see: lines ending with `Container postgres-db Healthy` and `Container postgres-workspace Started`. The first time can take a few minutes (it builds the workspace image and loads the project).
 
 0.14. Check that both containers are running:
 

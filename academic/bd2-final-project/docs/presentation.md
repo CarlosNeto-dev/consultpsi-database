@@ -6,9 +6,25 @@ Apresentação técnica (formato de entrevista) de cerca de 10 minutos. Apresent
 
 1. Docker Desktop aberto, com **Engine running**.
 2. Na pasta `docker`: `docker compose up -d` e depois `docker compose ps` (os dois containers `Up`, o banco `healthy`).
-3. No Cursor, conexão SQLTools aberta nos dois bancos: `db_consultpsi` e `db_consultpsi_hml` (host `localhost`, porta `5432`).
-4. Abertos em abas: `prod/01_schema.sql`, `hml/01_fdw.sql`, `hml/04_staging_views.sql`, `hml/05_load_procedures.sql`, `queries/04_star_analytics.sql`.
-5. Plano B: o README do projeto no GitHub (diagramas) e a aba Actions com o CI verde, caso o Docker falhe.
+3. **Dados no estado original.** As demonstrações dos passos 3 e 6 alteram os dados (o prontuário 1 vira "teste", a sessão 9 vira realizada, a receita vira 9470.00). Depois de cada ensaio, e antes da apresentação, recarregue:
+
+   ```powershell
+   docker exec postgres-workspace bash /workspace/academic/bd2-final-project/scripts/reset-and-load.sh
+   ```
+
+   Confira: `SELECT sum(valor_receita) FROM dw.fato_sessao;` no `db_consultpsi_hml` deve dar `9270.00`.
+4. No Cursor, conexão SQLTools aberta nos dois bancos: `db_consultpsi` e `db_consultpsi_hml`, porta `5432`. O host depende de onde o Cursor está:
+   - Cursor aberto normalmente, na pasta do projeto no seu computador: host `localhost`;
+   - Cursor aberto dentro do container (**Reopen in Container**): host `postgres`.
+5. Abertos em abas: `prod/01_schema.sql`, `hml/01_fdw.sql`, `hml/04_staging_views.sql`, `hml/05_load_procedures.sql`, `queries/04_star_analytics.sql`.
+6. Plano B, se o SQLTools falhar: rodar os mesmos SQL pelo terminal, direto no container do banco.
+
+   ```powershell
+   docker exec postgres-db psql -U postgres -d db_consultpsi -c "SELECT count(*) FROM sessoes;"
+   docker exec postgres-db psql -U postgres -d db_consultpsi_hml -f /project/queries/04_star_analytics.sql
+   ```
+
+   Se o Docker falhar: o README do projeto no GitHub (diagramas) e a aba Actions com o CI verde.
 
 ## Roteiro
 
